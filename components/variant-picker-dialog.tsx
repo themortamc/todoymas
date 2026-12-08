@@ -200,15 +200,23 @@ export function VariantPickerDialog({
                           onClick={pick}
                           disabled={optOut}
                           className={cn(
-                            'relative h-10 w-10 rounded-full border-2 transition-all shrink-0',
-                            isSelected ? 'border-primary ring-2 ring-primary/30' : 'border-border',
+                            'flex w-16 flex-col items-center gap-1 shrink-0',
                             optOut && 'opacity-30 cursor-not-allowed'
                           )}
-                          style={{ backgroundColor: opt.color_hex }}
                         >
-                          {isSelected && (
-                            <Check className="absolute inset-0 m-auto h-4 w-4 text-brand-cream drop-shadow" />
-                          )}
+                          <span
+                            className={cn(
+                              'relative h-10 w-10 rounded-full border-2 transition-all',
+                              isSelected ? 'border-primary ring-2 ring-primary/30' : 'border-border'
+                            )}
+                            style={{ backgroundColor: opt.color_hex }}
+                          >
+                            {isSelected && (
+                              <Check className="absolute inset-0 m-auto h-4 w-4 text-brand-cream drop-shadow" />
+                            )}
+                          </span>
+                          {/* En el celular no hay tooltip: el nombre tiene que verse. */}
+                          <span className="text-xs leading-tight text-center break-words">{opt.label}</span>
                         </button>
                       );
                     }

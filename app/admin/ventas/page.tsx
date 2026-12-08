@@ -349,6 +349,8 @@ export default function VentasPage() {
       product_id: l.product.id,
       quantity: l.quantity,
       variant: variantText(l.variant),
+      // El selector junta un id por grupo con '+'; la base descuenta el stock de cada uno.
+      ...(l.variant ? { variant_ids: l.variant.id.split('+') } : {}),
     }));
 
     const esFiado = paymentMethod === 'fiado';
