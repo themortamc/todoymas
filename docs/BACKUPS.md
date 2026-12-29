@@ -26,7 +26,10 @@ psql --single-transaction --variable ON_ERROR_STOP=1 \
   --file backup/db/schema.sql \
   --command 'SET session_replication_role = replica' \
   --file backup/db/data.sql \
+  --file backup/db/extras.sql \
   --dbname "URI_DEL_PROYECTO_NUEVO"
 ```
+
+> Backups hasta el 28/12/2026: no tienen `extras.sql` y `roles.sql` corta la restauración. Borrá de `roles.sql` la línea de `supabase_admin`, sacá `extras.sql` del comando y después aplicá a mano, desde `supabase/migrations/`, las políticas de `storage.objects` y los triggers de `auth.users`.
 
 Las fotos quedan en `backup/product-images/`. Se suben al bucket `product-images` con los mismos nombres. Los comprobantes de transferencia (bucket privado) no están incluidos.

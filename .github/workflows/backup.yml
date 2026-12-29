@@ -53,6 +53,22 @@ jobs:
           supabase db dump --db-url "$DB_URL" --role-only -f backup/db/roles.sql
           supabase db dump --db-url "$DB_URL" -f backup/db/schema.sql
           supabase db dump --db-url "$DB_URL" --data-only --use-copy -f backup/db/data.sql
+          # Con "postgres" no se puede tocar este rol reservado: cortaría la restauración.
+          sed -i '/"supabase_admin"/d' backup/db/roles.sql
+          # El volcado no incluye los permisos de las fotos (storage) ni los
+          # triggers sobre auth.users: se copian aparte.
+          psql "$DB_URL" -qAt -v ON_ERROR_STOP=1 -c "set search_path = ''" -f - > backup/db/extras.sql <<'SQL'
+          select format('CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s;', policyname, schemaname, tablename, permissive, cmd,
+            (select string_agg(quote_ident(r), ', ') from unnest(roles) r),
+            ' USING (' || qual || ')', ' WITH CHECK (' || with_check || ')')
+          from pg_policies where schemaname = 'storage'
+          union all
+          select pg_get_triggerdef(t.oid) || ';'
+          from pg_trigger t
+          join pg_class c on c.oid = t.tgrelid
+          join pg_proc p on p.oid = t.tgfoid
+          where not t.tgisinternal and c.relnamespace = 'auth'::regnamespace and p.pronamespace = 'public'::regnamespace;
+          SQL
           for f in backup/db/*.sql; do
             if [ ! -s "$f" ]; then echo "::error::$f quedó vacío"; exit 1; fi
           done
